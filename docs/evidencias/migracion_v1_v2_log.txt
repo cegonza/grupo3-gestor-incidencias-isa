@@ -1,0 +1,22 @@
+=== EVIDENCIA DE MIGRACION VERSIONADA v1 -> v2 (SIN PERDIDA DE DATOS) ===
+Base local utilizada para la prueba: incidencias.db (excluida de Git por .gitignore)
+Respaldo v1 previo conservado fuera del repositorio.
+
+--- 1. ESTADO ANTES DE MIGRAR (ESQUEMA v1, COMMIT 8526b58) ---
+SCHEMA_V1: [(1,)]
+COLS_V1: ['id', 'title', 'status']
+TICKET_V1: {'id': 1, 'title': 'Incidencia inicial v1 previa a migracion', 'status': 'open'}
+
+--- 2. PRIMER ARRANQUE CON MIGRACION v2 (COMMIT b440363) ---
+AFTER_RUN_1_VERSIONS: [(1,), (2,)]
+AFTER_RUN_1_COLS: ['id', 'title', 'status', 'priority']
+AFTER_RUN_1_ROWS: [(1, 'Incidencia inicial v1 previa a migracion', 'open', 'normal')]
+
+--- 3. SEGUNDO ARRANQUE CONSECUTIVO (VERIFICACION DE IDEMPOTENCIA) ---
+AFTER_RUN_2_VERSIONS: [(1,), (2,)]
+AFTER_RUN_2_ROWS: [(1, 'Incidencia inicial v1 previa a migracion', 'open', 'normal')]
+
+Conclusión verificada (CA2 / T04):
+- El ticket v1 conservó exactamente su ID (1), título y estado ('open') recibiendo priority='normal'.
+- La versión 2 se registró una única vez en schema_version dentro de la transacción BEGIN IMMEDIATE.
+- El segundo arranque no re-ejecutó ALTER TABLE ni generó errores.

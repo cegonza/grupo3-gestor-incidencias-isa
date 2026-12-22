@@ -1,0 +1,17 @@
+=== EVIDENCIA DE VERIFICACION API, PERMISOS Y MIGRACION (LOG SANITIZADO) ===
+Nota de seguridad: Todos los tokens reales han sido omitidos/redactados (<REDACTED>).
+
+GET /health -> HTTP 200 | {'status': 'ok'}
+GET /tickets/1 (reader, post-migracion v2) -> HTTP 200 | {'id': 1, 'title': 'Incidencia inicial v1 previa a migracion', 'status': 'open', 'priority': 'normal'}
+POST /tickets (admin, priority=high) -> HTTP 201 | {'id': 2, 'title': 'Error de acceso a VPN', 'status': 'open', 'priority': 'high'}
+POST /tickets (admin, sin priority) -> HTTP 201 | {'id': 3, 'title': 'Impresora sin papel', 'status': 'open', 'priority': 'normal'}
+GET /tickets?priority=high (reader) -> HTTP 200 | count=1 | [{'id': 2, 'title': 'Error de acceso a VPN', 'status': 'open', 'priority': 'high'}]
+GET /tickets?priority=low (reader, lista vacia) -> HTTP 200 | []
+POST /tickets (priority=urgente) -> HTTP 422
+GET /tickets?priority=urgente -> HTTP 422
+GET /tickets (sin token) -> HTTP 401 | {'detail': 'Credencial inválida'}
+POST /tickets (reader) -> HTTP 403 | {'detail': 'Permiso insuficiente'} | registros antes=3, despues=3
+
+=== ESTADO FINAL BD LOCAL (SOLO LECTURA PARA EVIDENCIA; .db EXCLUIDO DE GIT) ===
+schema_version: [(1,), (2,)]
+tickets: [(1, 'Incidencia inicial v1 previa a migracion', 'open', 'normal'), (2, 'Error de acceso a VPN', 'open', 'high'), (3, 'Impresora sin papel', 'open', 'normal')]
