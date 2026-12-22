@@ -22,3 +22,7 @@ def migrate():
                 status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','closed'))
             )""")
             conn.execute("INSERT INTO schema_version VALUES (1)")
+        if not conn.execute("SELECT 1 FROM schema_version WHERE version=2").fetchone():
+            conn.execute("""ALTER TABLE tickets ADD COLUMN priority TEXT
+                NOT NULL DEFAULT 'normal' CHECK(priority IN ('low','normal','high'))""")
+            conn.execute("INSERT INTO schema_version VALUES (2)")
