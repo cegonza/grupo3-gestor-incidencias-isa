@@ -1,0 +1,25 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gestor de incidencias</title>
+<style>body{font:16px system-ui;max-width:720px;margin:3rem auto;padding:0 1rem;color:#17324d}input,button{font:inherit;padding:.55rem;margin:.3rem 0}input{max-width:100%;box-sizing:border-box}button{cursor:pointer}li{margin:.7rem 0;padding:.5rem;border-bottom:1px solid #ddd}#message{min-height:2rem}label{display:block}small{color:#536575}</style>
+<h1>Gestor de incidencias</h1><p>Laboratorio FP-UNA · UNP</p>
+<label for="token">Token de laboratorio (no se almacena)</label><input id="token" type="password" autocomplete="off"><button id="load">Cargar</button>
+<form id="form"><label for="title">Nueva incidencia</label><input id="title" required minlength="3" maxlength="120"><button>Crear</button></form>
+<p id="message" role="status" aria-live="polite"></p><ul id="list"></ul>
+<script>
+const $ = id => document.getElementById(id);
+async function api(path, method='GET', data) {
+ const res = await fetch(path, {method, headers:{'Authorization':'Bearer '+$('token').value,'Content-Type':'application/json'}, ...(data ? {body:JSON.stringify(data)} : {})});
+ if (!res.ok) throw new Error('HTTP '+res.status);
+ return res.status===204 ? null : res.json();
+}
+async function load(){
+ const tickets=await api('/tickets'); $('list').replaceChildren();
+ for(const t of tickets){
+  const li=document.createElement('li'); const label=document.createElement('span'); label.textContent=`#${t.id} ${t.title} (${t.status}) `; li.append(label);
+  if(t.status==='open'){const b=document.createElement('button'); b.textContent='Cerrar'; b.onclick=()=>run(async()=>{await api(`/tickets/${t.id}/close`,'PATCH'); await load();}); li.append(b);}
+  $('list').append(li);
+ }
+}
+async function run(fn){$('message').textContent='Procesando…';try{await fn();$('message').textContent='Operación correcta';}catch(e){$('message').textContent=e.message;}}
+$('load').onclick=()=>run(load);
+$('form').onsubmit=e=>{e.preventDefault();run(async()=>{await api('/tickets','POST',{title:$('title').value});$('title').value='';await load();});};
+</script></html>
