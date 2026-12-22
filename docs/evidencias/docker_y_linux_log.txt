@@ -1,0 +1,54 @@
+=== EVIDENCIA DE VERIFICACION EN LINUX (PYTHON 3.12) Y DESPLIEGUE DOCKER (LOG SANITIZADO) ===
+Entorno: Servidor Ubuntu Linux 26.04.1 LTS (red privada Hyper-V) | Docker 29.1.3
+Nota de seguridad: IP del servidor, credenciales y tokens locales han sido redactados (<REDACTED>).
+
+--- 1. CONSTRUCCION DE IMAGEN DOCKER ---
+$ docker build -t gestor-incidencias .
+Step 1/10 : FROM python:3.12-slim
+Step 2/10 : WORKDIR /app
+Step 3/10 : COPY requirements.txt .
+Step 4/10 : RUN pip install --no-cache-dir -r requirements.txt && useradd --create-home appuser && mkdir /data && chown appuser:appuser /data
+Step 5/10 : COPY main.py db.py service.py ./
+Step 6/10 : COPY static ./static
+Step 7/10 : ENV DB_PATH=/data/incidencias.db
+Step 8/10 : USER appuser
+Step 9/10 : EXPOSE 8000
+Step 10/10 : CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+Successfully tagged gestor-incidencias:latest
+
+--- 2. EJECUCION DE SUITE PYTEST EN LINUX PYTHON 3.12.16 ---
+$ docker run --rm -v "$(pwd):/src" -w /src python:3.12-slim sh -c "pip install --no-cache-dir -q -r requirements-dev.txt && python -m pytest -v"
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /usr/local/bin/python
+collected 15 items
+
+tests/test_api.py::test_health PASSED                                    [  6%]
+tests/test_api.py::test_crud PASSED                                      [ 13%]
+tests/test_api.py::test_validation PASSED                                [ 20%]
+tests/test_api.py::test_permissions PASSED                               [ 26%]
+tests/test_api.py::test_missing PASSED                                   [ 33%]
+tests/test_api.py::test_text_literal PASSED                              [ 40%]
+tests/test_api.py::test_t01_create_priority_high_and_default_normal PASSED [ 46%]
+tests/test_api.py::test_t02_invalid_priority_rejected_422 PASSED         [ 53%]
+tests/test_api.py::test_t03_filter_by_priority_returns_only_matches PASSED [ 60%]
+tests/test_api.py::test_t04_migration_v1_to_v2_preserves_data_and_is_idempotent PASSED [ 66%]
+tests/test_api.py::test_t05_reader_cannot_write_and_list_unchanged PASSED [ 73%]
+tests/test_api.py::test_t06_close_twice_returns_200_then_409 PASSED      [ 80%]
+tests/test_api.py::test_t07_update_priority_low_to_high_persists PASSED  [ 86%]
+tests/test_api.py::test_t08_frontend_contains_priority_controls_and_safe_dom PASSED [ 93%]
+tests/test_api.py::test_t09_access_without_token_returns_401 PASSED      [100%]
+
+======================== 15 passed, 1 warning in 1.04s =========================
+
+--- 3. EJECUCION DEL CONTENEDOR CON VOLUMEN PERSISTENTE Y HEALTH CHECK ---
+$ docker volume create tickets-data
+tickets-data
+$ docker run -d --name gestor-incidencias-m3 -p <PRIVATE_VM_IP>:8000:8000 -e ADMIN_TOKEN=<REDACTED> -e READER_TOKEN=<REDACTED> -v tickets-data:/data gestor-incidencias
+$ curl -s http://<PRIVATE_VM_IP>:8000/health
+{"status":"ok"}
+
+--- 4. LOGS SANITIZADOS DEL CONTENEDOR ---
+INFO:     Started server process [1]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     <PRIVATE_CLIENT> - "GET /health HTTP/1.1" 200 OK

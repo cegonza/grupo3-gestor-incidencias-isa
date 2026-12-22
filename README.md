@@ -94,8 +94,9 @@ docker run --rm -p 127.0.0.1:8000:8000 -e ADMIN_TOKEN -e READER_TOKEN -v tickets
 ---
 
 ## 6. Documentación y Evidencias del Entregable M3
+* [`docs/Plantilla_Avance_M3.docx`](docs/Plantilla_Avance_M3.docx) — Informe consolidado del Grupo 3 (incluye evidencias visuales embebidas).
+* [`docs/Revision_Codigo_y_Seguridad.md`](docs/Revision_Codigo_y_Seguridad.md) — Checklist de revisión de código (9 controles), arquitectura y auditoría de seguridad.
 * [`docs/Matriz_Pruebas.csv`](docs/Matriz_Pruebas.csv) — Matriz completa `T01–T09` con resultados obtenidos, estado y commits.
 * [`docs/Plantilla_Defecto_o_Riesgo.md`](docs/Plantilla_Defecto_o_Riesgo.md) — Reporte de riesgo razonado (`RISK-01`).
-* [`docs/Preguntas_Comprension_M3.md`](docs/Preguntas_Comprension_M3.md) — Respuestas a las 8 preguntas de los Laboratorios 1 y 2.
-* [`docs/Plantilla_Avance_M3.docx`](docs/Plantilla_Avance_M3.docx) — Informe consolidado del Grupo 3.
-* [`docs/evidencias/`](docs/evidencias/) — Logs sanitizados de `pytest`, migración v1→v2, pruebas API/permisos y capturas de interfaz/Swagger sin tokens.
+* [`docs/Preguntas_Comprension_M3.md`](docs/Preguntas_Comprension_M3.md) — Respuestas a las preguntas de los Laboratorios 1 y 2.
+* [`docs/evidencias/`](docs/evidencias/) — Logs sanitizados (`pytest_output.txt`, `migracion_v1_v2_log.txt`, `api_y_seguridad_log.txt`, `docker_y_linux_log.txt`) y 6 capturas sin tokens (`swagger_api_hu03.png` y 5 vistas de interfaz para `T08`).

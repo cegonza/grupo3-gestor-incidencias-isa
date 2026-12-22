@@ -1,17 +1,24 @@
-=== EVIDENCIA DE VERIFICACION API, PERMISOS Y MIGRACION (LOG SANITIZADO) ===
-Nota de seguridad: Todos los tokens reales han sido omitidos/redactados (<REDACTED>).
+=== EVIDENCIA DE VERIFICACION COMPLETA API, PERMISOS Y REGRESION (LOG SANITIZADO) ===
+Entorno: Contenedor Docker gestor-incidencias (python:3.12-slim / Ubuntu Linux) | Tokens y host redactados.
 
-GET /health -> HTTP 200 | {'status': 'ok'}
-GET /tickets/1 (reader, post-migracion v2) -> HTTP 200 | {'id': 1, 'title': 'Incidencia inicial v1 previa a migracion', 'status': 'open', 'priority': 'normal'}
-POST /tickets (admin, priority=high) -> HTTP 201 | {'id': 2, 'title': 'Error de acceso a VPN', 'status': 'open', 'priority': 'high'}
-POST /tickets (admin, sin priority) -> HTTP 201 | {'id': 3, 'title': 'Impresora sin papel', 'status': 'open', 'priority': 'normal'}
-GET /tickets?priority=high (reader) -> HTTP 200 | count=1 | [{'id': 2, 'title': 'Error de acceso a VPN', 'status': 'open', 'priority': 'high'}]
-GET /tickets?priority=low (reader, lista vacia) -> HTTP 200 | []
-POST /tickets (priority=urgente) -> HTTP 422
-GET /tickets?priority=urgente -> HTTP 422
-GET /tickets (sin token) -> HTTP 401 | {'detail': 'Credencial inválida'}
-POST /tickets (reader) -> HTTP 403 | {'detail': 'Permiso insuficiente'} | registros antes=3, despues=3
+[Health] GET /health -> HTTP 200 | {'status': 'ok'}
+[Estado inicial] GET /tickets (reader) -> HTTP 200 | 3 incidencias registradas manualmente
+[T01/CA1] POST /tickets (admin, priority=high) -> HTTP 201 | {'id': 4, 'title': 'Caida de acceso a VPN', 'status': 'open', 'priority': 'high'}
+[T01/CA1] POST /tickets (admin, sin priority -> default normal) -> HTTP 201 | {'id': 5, 'title': 'Impresora sin papel en mesa de ayuda', 'status': 'open', 'priority': 'normal'}
+[T07/CA1] PUT /tickets/6 (low -> high) -> HTTP 200 | {'id': 6, 'title': 'Actualizacion de certificado SSL', 'status': 'open', 'priority': 'high'}
+[T07/CA1] GET /tickets/6 (reader confirma persistencia) -> HTTP 200 | priority=high
+[T02/CA4] POST priority='urgente' -> HTTP 422 | GET ?priority=urgente (admin/reader) -> HTTP 422/422 | filas antes=6, despues=6
+[T03/CA3] GET /tickets?priority=high (reader) -> HTTP 200 | total_high=3 | todas_high=True
+[T03/CA3] Distribucion por filtro -> high=3, normal=1, low=2
+[T06/Regresion] PATCH /tickets/5/close (1er cierre) -> HTTP 200 | status=closed
+[T06/Regresion] PATCH /tickets/5/close (2do cierre) -> HTTP 409 | {'detail': 'La incidencia ya está cerrada'}
+[T05/CA5] Reader POST/PUT/DELETE -> HTTP 403/403/403 | lista_identica=True (total=6)
+[T09/Acceso] GET /tickets sin token -> HTTP 401 | token invalido -> HTTP 401
 
-=== ESTADO FINAL BD LOCAL (SOLO LECTURA PARA EVIDENCIA; .db EXCLUIDO DE GIT) ===
-schema_version: [(1,), (2,)]
-tickets: [(1, 'Incidencia inicial v1 previa a migracion', 'open', 'normal'), (2, 'Error de acceso a VPN', 'open', 'high'), (3, 'Impresora sin papel', 'open', 'normal')]
+=== RESUMEN FINAL DE INCIDENCIAS EN EJECUCION (6 REGISTROS) ===
+  - #6 | Actualizacion de certificado SSL | priority=high | status=open
+  - #5 | Impresora sin papel en mesa de ayuda | priority=normal | status=closed
+  - #4 | Caida de acceso a VPN | priority=high | status=open
+  - #3 | Cortes en el servicio | priority=low | status=open
+  - #2 | Error de conexión | priority=high | status=open
+  - #1 | Error de la red | priority=low | status=open
