@@ -3,8 +3,8 @@
 Aplicación web del **Diplomado en Ingeniería de Software Aplicada (Módulo 3: Desarrollo, Calidad, Seguridad Básica y DevOps Aplicado)** desarrollada de manera grupal sobre un repositorio único reutilizable para el Módulo 4.
 
 ## 1. Integrantes y Distribución de Aportes (Grupo N.º 3)
-* **Julio César González Benítes:** Preparación de línea base Git (`chore: baseline`), migración versionada v1→v2 en SQLite (`db.py`), ampliación del contrato REST y lógica de servicio parametrizada (`main.py`, `service.py`), automatización de pruebas `T01–T09` en `pytest` (`tests/test_api.py`), verificación de entorno y configuración DevOps/CI.
 * **Mónica Elvira González Zeballos:** Integración de interfaz web segura (`static/index.html` con selector, filtro independiente, `textContent` y estado vacío), validación funcional `T08` en navegador, completado de `Matriz_Pruebas.csv`, revisión de código/seguridad, documentación de riesgo (`RISK-01`), respuestas a preguntas de comprensión y consolidación de `Plantilla_Avance_M3.docx`.
+* **Julio César González Benítez:** Preparación de línea base Git (`chore: baseline`), migración versionada v1→v2 en SQLite (`db.py`), ampliación del contrato REST y lógica de servicio parametrizada (`main.py`, `service.py`), automatización de pruebas `T01–T09` en `pytest` (`tests/test_api.py`), verificación de entorno y configuración DevOps/CI.
 * **Validación conjunta:** Revisión cruzada de criterios `CA1–CA6`, auditoría de ausencia de secretos/tokens en Git y logs sanitizados antes de integrar `feature/priority` en `main` y etiquetar `m3`.
 
 ---
